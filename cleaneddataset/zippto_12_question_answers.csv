@@ -1,0 +1,13 @@
+Q,Business Question,Answer,Python query / calculation
+1,Delivered orders after cleaning (all 16 weeks),"316,981",len(delivered_orders)
+2,Net GMV by city since launch (ranked),"Bengaluru: ₹32,119,888.75; Mumbai: ₹29,161,024.59; Gurugram: ₹17,013,914.02; Hyderabad: ₹16,812,980.89","delivered_gmv_city.add(refunded_gmv_city, fill_value=0).sort_values(ascending=False)"
+3,Share of delivered orders since launch that are Night,16.89%,(since_launch['day_night'].eq('Night').sum() / len(since_launch)) * 100
+4,Average order value (GMV): Night and Day,Day ₹575.30; Night ₹475.08,"groupby('day_night').agg(total_gmv=('gmv','sum'), total_orders=('order_id','count')); AOV = total_gmv / total_orders"
+5,On-time delivery %: Night and Day,Day 66.58%; Night 80.31%,(delivered_minutes <= promised_minutes).groupby(day_night).mean() * 100
+6,Contribution margin per order after fixed costs: Night and Day,Day ₹97.17; Night ₹-22.78,[22%*(GMV-discount)+delivery fee] - rider - packaging - Night store cost; divide by orders
+7,City with most negative Night contribution per order,Hyderabad: ₹-53.96,night_city['contribution_per_order'].idxmin()
+8,Night repeat rate among customers with a Night order,"85.72% (7,687/8,968)",count customers with >=2 Night orders / count customers with >=1 Night order * 100
+9,Refunded GMV as % of delivered GMV: Night and Day,Day 1.66%; Night 3.71%,abs(refunded_gmv_by_day_night) / delivered_gmv_by_day_night * 100
+10,Duplicate order rows removed,"3,702",len(orders) - len(final_orders)
+11,Raw rows with UTC timestamps,"102,224",(orders['source_system'] == 'legacy_pos').sum()
+12,Night orders per assigned user and Free Delivery lift,Control 0.6501; Free Delivery 0.7467; lift 14.85%,left-join per-customer Night-order counts to all assigned users; group mean orders/user; (Free/Control - 1) * 100
